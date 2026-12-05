@@ -1,0 +1,25 @@
+LabDashboard (free version)
+Copyright ShaferWare
+
+The source code in this repository is licensed under the PolyForm Strict
+License 1.0.0 (see LICENSE).
+
+Names and logos are not licensed
+--------------------------------
+"ShaferWare", "LabDashboard", the ShaferWare "S" mark, the ShaferWare wordmark
+and the other brand files in assets\brand\ and assets\ads\ belong to
+ShaferWare. They are in this repository only so the program builds and looks
+the way it should. The license in LICENSE does not cover them and gives no
+right to use them, except to build and run this program unchanged, as LICENSE
+allows.
+
+Do not use the ShaferWare or LabDashboard names or logos for another program,
+product, website or service, or in a way that suggests ShaferWare made or
+approved it.
+
+Third-party components
+----------------------
+The libraries in lib\ belong to their authors and are under their own
+licenses. See THIRD-PARTY.txt.
+
+Questions: aaron@shaferware.com

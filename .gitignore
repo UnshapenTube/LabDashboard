@@ -1,0 +1,14 @@
+# Build output
+bin/
+obj/
+deploy/
+*.exe
+/*.dll
+/LabDashboard.exe.config
+
+# Files the app makes when it runs
+settings.ini
+*.log
+*.log.old
+sensors.txt
+Layouts/

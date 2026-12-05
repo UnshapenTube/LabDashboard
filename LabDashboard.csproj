@@ -1,0 +1,90 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>LabDashboard</AssemblyName>
+    <RootNamespace>ShaferWare.LabDashboard</RootNamespace>
+    <!-- SysDash (and, in the official build, DNS Monitor) has its own Main(); this one runs -->
+    <StartupObject>ShaferWare.LabDashboard.Program</StartupObject>
+    <ApplicationManifest>src\Core\app.manifest</ApplicationManifest>
+    <!-- The exe icon: the ShaferWare S on its navy square (Explorer can't swap for dark) -->
+    <ApplicationIcon>assets\brand\LabDashboard.ico</ApplicationIcon>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultNoneItems>false</EnableDefaultNoneItems>
+    <AppConfig>src\Core\app.config</AppConfig>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>false</GenerateBindingRedirectsOutputType>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <!-- Two builds (build.bat makes both):
+         Debug   = the TEST build, straight into this folder next to settings.ini and Layouts\. The test_ switches
+                   work and test-signed licenses are accepted. Never give it to a customer.
+         Release = the CUSTOMER build, into deploy\release\. No test switches, real license keys only. -->
+    <OutputPath Condition="'$(Configuration)' != 'Release'">.\</OutputPath>
+    <OutputPath Condition="'$(Configuration)' == 'Release'">deploy\release\</OutputPath>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=.</PathMap>
+    <NoWarn>CS0618;CS0162;CS0168;CS0219</NoWarn>
+    <!-- Free part only, or free + Pro. The official build has src\Pro and includes it. Where src\Pro is not there
+         (the public source), or with -p:IncludePro=false (build.bat's third build), the free-only app is built. -->
+    <IncludePro Condition="'$(IncludePro)' == '' And Exists('src\Pro')">true</IncludePro>
+    <IncludePro Condition="'$(IncludePro)' != 'true'">false</IncludePro>
+    <IntermediateOutputPath Condition="'$(IncludePro)' != 'true'">obj\free\$(Configuration)\</IntermediateOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The free part: builds and runs on its own (the free-only LabDashboard) -->
+    <Compile Include="src\Core\**\*.cs" />
+    <!-- The Pro part: only in the official build -->
+    <Compile Include="src\Pro\**\*.cs" Condition="'$(IncludePro)' == 'true'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Brand files built into the exe; Theme.cs picks the light or dark one -->
+    <EmbeddedResource Include="assets\brand\LabDashboard.ico" LogicalName="brand.mark.ico" />
+    <EmbeddedResource Include="assets\brand\LabDashboard-dark.ico" LogicalName="brand.mark-dark.ico" />
+    <EmbeddedResource Include="assets\brand\wordmark-light.png" LogicalName="brand.wordmark-light.png" />
+    <EmbeddedResource Include="assets\brand\wordmark-dark.png" LogicalName="brand.wordmark-dark.png" />
+    <!-- A new install's settings.ini is made from this if the file isn't next to the exe -->
+    <EmbeddedResource Include="settings.template.ini" LogicalName="settings.template.ini" />
+    <EmbeddedResource Include="assets\ads\shaferware-websites.png" LogicalName="ads.builtin.png" />
+  </ItemGroup>
+
+  <!-- The build date goes into the exe (BuildInfo.Date): a license gives Pro only when this date is on or before
+       its updates-until date. -->
+  <Target Name="StampBuildDate" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <BuildStampFile>$(IntermediateOutputPath)BuildStamp.cs</BuildStampFile>
+      <BuildDateUtc>$([System.DateTime]::UtcNow.ToString("yyyy-MM-dd"))</BuildDateUtc>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(BuildStampFile)" Lines="[assembly: System.Reflection.AssemblyMetadata(&quot;BuildDate&quot;, &quot;$(BuildDateUtc)&quot;)]" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(BuildStampFile)" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Management" />
+    <Reference Include="LibreHardwareMonitorLib">
+      <HintPath>lib\LibreHardwareMonitorLib.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="lib\*.dll" Exclude="lib\LibreHardwareMonitorLib.dll" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
