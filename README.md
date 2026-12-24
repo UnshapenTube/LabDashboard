@@ -61,4 +61,4 @@ The libraries in `lib\` are under their own licenses: see `THIRD-PARTY.txt`.
 
 ## Contact
 
-aaron@shaferware.com
+https://shaferware.com/contact/
